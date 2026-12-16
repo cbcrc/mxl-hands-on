@@ -10,7 +10,7 @@ volumes:
 services:
   writer-media-function:
     image: ghcr.io/cbcrc/mxl-writer:latest
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     user: 1000:1000
     restart: unless-stopped
     volumes:
@@ -21,7 +21,7 @@ services:
   
   clip-player-function:
     image: ghcr.io/cbcrc/mxl-clip-player:latest
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     # No user: override — the entrypoint installs gstreamer1.0-libav (GPL,
     # not shipped in the image) at first start, which requires root.
     restart: unless-stopped
@@ -34,7 +34,7 @@ services:
   
   reader-media-function:
     image: ghcr.io/cbcrc/mxl-reader:latest
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     user: 1000:1000
     restart: unless-stopped
     volumes:
@@ -46,14 +46,14 @@ services:
     tty: true
   
   mediamtx:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     image: bluenviron/mediamtx:latest
     container_name: mediamtx
     hostname: mediamtx
     network_mode: host
 
   webrtc-player:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     image: ghcr.io/cbcrc/mxl2webrtc:latest
     ports:
       - "9601:9600"

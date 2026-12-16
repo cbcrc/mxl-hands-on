@@ -50,14 +50,16 @@ COPY gst-apps/hls2mxl/backend/requirements.txt /tmp/requirements.txt
 RUN pip3 install --no-cache-dir --break-system-packages -r /tmp/requirements.txt
 
 # ── MXL libraries ────────────────────────────────────────────────────────────
-COPY dmf-mxl/rust/target/release/libgstmxl.so /usr/lib/x86_64-linux-gnu/gstreamer-1.0/
+COPY dmf-mxl/rust/target/release/libgstmxl.so /tmp/gst-plugins/
 
 COPY dmf-mxl/build/Linux-Clang-Release/lib/libmxl.so.1.1 /opt/mxl/lib/libmxl.so.1.1
 
 RUN cd /opt/mxl/lib \
  && ln -sf libmxl.so.1.1        libmxl.so.1 \
  && ln -sf libmxl.so.1          libmxl.so \
- && ldconfig /opt/mxl/lib /usr/lib/x86_64-linux-gnu/gstreamer-1.0 \
+ && GST_PLUGIN_DIR="/usr/lib/$(uname -m)-linux-gnu/gstreamer-1.0" \
+ && mv /tmp/gst-plugins/*.so "$GST_PLUGIN_DIR"/ && rmdir /tmp/gst-plugins \
+ && ldconfig /opt/mxl/lib "$GST_PLUGIN_DIR" \
  # libgstmxl.so dlopen()s libmxl.so from its compile-time build path; satisfy it
  && mkdir -p /workspace/mxl/build/Linux-Clang-Release/lib \
  && ln -sf /opt/mxl/lib/libmxl.so /workspace/mxl/build/Linux-Clang-Release/lib/libmxl.so

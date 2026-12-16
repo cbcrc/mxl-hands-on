@@ -16,7 +16,7 @@ volumes:
 services:
   writer-media-function:
     image: ghcr.io/cbcrc/mxl-writer:latest
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     user: 1000:1000
     restart: unless-stopped
     volumes:
@@ -25,7 +25,7 @@ services:
         target: /domain
   writer-media-function-2:
     image: ghcr.io/cbcrc/mxl-writer:latest
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     user: 1000:1000
     restart: unless-stopped
     volumes:
@@ -36,7 +36,7 @@ services:
     command: ["/app/mxl-gst-testsrc", "-d", "/domain", "-g", "demo-app-writer-2", "-v", "/app/v210_flow_2.json", "-t", "NEW Flow 2"]
   reader-media-function:
     image: ghcr.io/cbcrc/mxl-reader:latest
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     user: 1000:1000
     restart: unless-stopped
     volumes:

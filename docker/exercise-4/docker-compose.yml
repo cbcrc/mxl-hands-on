@@ -12,7 +12,7 @@ volumes:
 
 services:
   test-generator:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     image: ghcr.io/cbcrc/test-generator:latest
     container_name: test-generator
     hostname: test-generator
@@ -25,7 +25,7 @@ services:
         target: /mxl-domain
 
   file-player:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     image: ghcr.io/cbcrc/file-player:latest
     container_name: file-player
     hostname: file-player
@@ -41,7 +41,7 @@ services:
       - MXL_DOMAIN=/mxl-domain
 
   mxl-info-gui:
-      platform: linux/amd64
+      platform: ${MXL_PLATFORM:-linux/amd64}
       image: ghcr.io/cbcrc/mxl-info-gui:latest
       container_name: mxl-info-gui
       hostname: mxl-info-gui
@@ -56,7 +56,7 @@ services:
       - MXL_DOMAIN=/mxl-domain
   
   hls2mxl:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     image: ghcr.io/cbcrc/hls2mxl:latest
     container_name: hls2mxl
     hostname: hls2mxl
@@ -71,7 +71,7 @@ services:
       - MXL_DOMAIN=/mxl-domain
   
   input-selector:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     image: ghcr.io/cbcrc/input-selector:latest
     container_name: input-selector
     hostname: input-selector
@@ -90,14 +90,14 @@ services:
   # MediaMTX must use host networking so WebRTC ICE candidates reflect the real
   # host IP.  All ports (8554 RTSP, 8889 WebRTC) are bound directly on the host.
   mediamtx:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     image: bluenviron/mediamtx:latest
     container_name: mediamtx
     hostname: mediamtx
     network_mode: host
 
   mxl2webrtc:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     image: ghcr.io/cbcrc/mxl2webrtc:latest
     container_name: mxl2webrtc
     hostname: mxl2webrtc
@@ -120,7 +120,7 @@ services:
       - mediamtx
   
   html5-keyer:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     image: ghcr.io/cbcrc/html5-keyer:latest
     container_name: html5-keyer
     hostname: html5-keyer
@@ -142,7 +142,7 @@ services:
       - "host.docker.internal:host-gateway"
   
   webrtc2mxl:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     image: ghcr.io/cbcrc/webrtc2mxl:latest
     container_name: webrtc2mxl
     hostname: webrtc2mxl
@@ -165,6 +165,8 @@ services:
       - mediamtx
 
   spx-server:
+    # Prebuilt third-party graphics server, published for amd64 only: stays
+    # emulated on Apple silicon whatever MXL_PLATFORM says.
     platform: linux/amd64
     image: ghcr.io/cbcrc/spx-server:v1.0.3
     container_name: spx-server

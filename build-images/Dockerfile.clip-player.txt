@@ -35,9 +35,10 @@ RUN mkdir -p /staging/app \
     && mv /tmp/build/lib/tests/data/*.json /staging/app/ \
     && mv /tmp/build/tools/mxl-gst/mxl-gst-looping-filesrc /staging/app/ \
     && patchelf --set-rpath /app /staging/app/mxl-gst-looping-filesrc \
-    && cp /usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstmpegtsdemux.so \
-          /usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstvideoparsersbad.so \
-          /usr/lib/x86_64-linux-gnu/gstreamer-1.0/libgstaudioparsers.so \
+    && GST_PLUGIN_DIR="/usr/lib/$(uname -m)-linux-gnu/gstreamer-1.0" \
+    && cp "$GST_PLUGIN_DIR"/libgstmpegtsdemux.so \
+          "$GST_PLUGIN_DIR"/libgstvideoparsersbad.so \
+          "$GST_PLUGIN_DIR"/libgstaudioparsers.so \
           /staging/gst-plugins/
 
 # ── Stage 2: runtime ─────────────────────────────────────────────────────────

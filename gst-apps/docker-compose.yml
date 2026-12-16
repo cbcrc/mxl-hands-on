@@ -14,7 +14,7 @@ volumes:
 
 services:
   test-generator:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     build:
       context: ..
       dockerfile: gst-apps/test-generator/Dockerfile
@@ -30,7 +30,7 @@ services:
         target: /mxl-domain
 
   file-player:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     build:
       context: ..
       dockerfile: gst-apps/file-player/Dockerfile
@@ -49,7 +49,7 @@ services:
       - MXL_DOMAIN=/mxl-domain
 
   mxl-info-gui:
-      platform: linux/amd64
+      platform: ${MXL_PLATFORM:-linux/amd64}
       build:
         context: ..
         dockerfile: gst-apps/mxl-info-gui/Dockerfile
@@ -67,7 +67,7 @@ services:
       - MXL_DOMAIN=/mxl-domain
 
   hls2mxl:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     build:
       context: ..
       dockerfile: gst-apps/hls2mxl/Dockerfile
@@ -85,7 +85,7 @@ services:
       - MXL_DOMAIN=/mxl-domain
 
   input-selector:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     build:
       context: ..
       dockerfile: gst-apps/input-selector/Dockerfile
@@ -105,7 +105,7 @@ services:
       - MAX_INPUTS=${INPUT_SELECTOR_MAX_INPUTS:-3}
 
   html5-keyer:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     build:
       context: ..
       dockerfile: gst-apps/HTML5-keyer/Dockerfile
@@ -132,7 +132,7 @@ services:
   # MediaMTX must use host networking so WebRTC ICE candidates reflect the real
   # host IP.  All ports (8554 RTSP, 8889 WebRTC) are bound directly on the host.
   mediamtx:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     image: bluenviron/mediamtx:latest
     container_name: mediamtx
     hostname: mediamtx
@@ -151,7 +151,7 @@ services:
   #     candidate address is rewritten per request to the host the browser connected to,
   #     so it works for both local AND remote viewers, on any platform — no override needed.
   mxl2webrtc:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     build:
       context: ..
       dockerfile: gst-apps/mxl2webrtc/Dockerfile
@@ -186,7 +186,7 @@ services:
   # writes an MXL audio flow with mxlsink. The app only dials OUT to mediamtx, so
   # no inbound UDP port range is needed.
   webrtc2mxl:
-    platform: linux/amd64
+    platform: ${MXL_PLATFORM:-linux/amd64}
     build:
       context: ..
       dockerfile: gst-apps/webrtc2mxl/Dockerfile
