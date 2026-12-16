@@ -32,10 +32,10 @@ It is possible to [upgrade the mlx lib version](./how_to_build.md#-Upgrade-mxl-l
 ## Step 1: Build the MXL Project
 
 
-First, build the project, if you build on linux under x86-amd64 use the following
+First, build the project. `build_linux.sh` builds for the host's native architecture: linux/amd64 on Intel/AMD, linux/arm64 on Apple silicon or another arm64 host. Set `MXL_PLATFORM=linux/amd64` or `MXL_PLATFORM=linux/arm64` to build for the other one (it then runs under emulation, which is slow).
 
 ```bash
-# Run from the repository root for amd64 build on an amd64 linux based system.
+# Run from the repository root.
 ./build_linux.sh
 ```
 
@@ -46,7 +46,9 @@ This scripts will:
 - Build the rust part of the project in the ./dmf-mxl/rust directory
 - Place the rust build artifacts in ./dmf-mxl/rust/target
 
-## Step 2: Build Docker Images. ONLY WORK UNDER LINUX
+## Step 2: Build Docker Images
+
+`build-demo-images.sh` builds for the same platform as `build_linux.sh` (the host's, or `MXL_PLATFORM`): the images copy the binaries built in Step 1, so the two must match.
 
 After the project is built, create the Docker images:
 
@@ -77,6 +79,8 @@ All images are published with `docker buildx build --push` instead of `docker ta
    docker login ghcr.io -u <YOUR_GITHUB_USERNAME>
    # enter your personnal Github token (permission scope: Workflows, Write+Delete Package)
 ```
+
+The commands below publish amd64 images, built on an amd64 host. To publish multi-architecture images, build and push each architecture on a host of that architecture (an Apple-silicon Mac or an arm64 runner for arm64), with `--platform` set to it and an architecture suffix on the tag (for example `:${TAG_TOOLS}-arm64`), then join them into one tag with `docker buildx imagetools create -t ghcr.io/cbcrc/mxl-writer:latest ghcr.io/cbcrc/mxl-writer:${TAG_TOOLS}-amd64 ghcr.io/cbcrc/mxl-writer:${TAG_TOOLS}-arm64`. Once every image is multi-architecture, the `platform:` lines in the compose files can go, and Docker on an Apple-silicon Mac pulls the arm64 image by itself.
 
 First the tools/demo images (writer, reader, clip-player). This reuses the `mxl-builder` cache from Step 2, and pushes both `:$TAG_TOOLS` and `:latest` with the SBOM attached:
 

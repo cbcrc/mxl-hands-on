@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # ==============================================================================
 # SCRIPT: build-demo-images.sh (Local Build - Clean Tags)
-# PURPOSE: Builds amd64 Docker images locally using artifacts from build_linux.sh
+# PURPOSE: Builds Docker images for the host architecture locally using artifacts from build_linux.sh
 #          Images are tagged simply (e.g., mxl-writer:latest) and loaded locally.
 # ==============================================================================
 
@@ -12,8 +12,14 @@ set -e
 # --- SETUP ---
 
 # Configuration
-ARCH="x86_64"               # Fixed to x86_64 for Linux build
-PLATFORM="linux/amd64"      # Docker platform target
+# Docker platform target: the host's native architecture unless MXL_PLATFORM
+# is set. Must match the platform build_linux.sh built the artifacts for.
+case "$(uname -m)" in
+  arm64|aarch64) NATIVE_PLATFORM="linux/arm64" ;;
+  *)             NATIVE_PLATFORM="linux/amd64" ;;
+esac
+PLATFORM="${MXL_PLATFORM:-$NATIVE_PLATFORM}"
+ARCH="${PLATFORM#linux/}"
 COMPILERS=("Linux-GCC-Release" "Linux-Clang-Release")
 DEFAULT_COMPILER="Linux-Clang-Release"
 
@@ -84,7 +90,7 @@ build_image() {
 
   # If this is the default compiler, add :latest and :date tags
   if [ "$compiler" == "$DEFAULT_COMPILER" ]; then
-    BUILD_ARGS+=("--tag" "latest")
+    BUILD_ARGS+=("--tag" "mxl-$service:latest")
     echo "   -> Marking as 'latest'"
   fi
 

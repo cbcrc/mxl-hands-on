@@ -12,6 +12,24 @@
 # Define project path
 MXL_PROJECT_PATH="./dmf-mxl"
 
+# Target platform for the build containers. Defaults to the host's native
+# architecture (linux/arm64 on Apple silicon, linux/amd64 on Intel/AMD), so
+# nothing runs under Rosetta or QEMU. Override with MXL_PLATFORM=linux/amd64
+# (or linux/arm64) to build for the other architecture.
+case "$(uname -m)" in
+  arm64|aarch64) NATIVE_PLATFORM="linux/arm64" ;;
+  *)             NATIVE_PLATFORM="linux/amd64" ;;
+esac
+PLATFORM="${MXL_PLATFORM:-$NATIVE_PLATFORM}"
+echo "Building for platform: ${PLATFORM}"
+
+# vcpkg cannot download its own cmake/ninja on Linux/arm64; use the ones
+# installed in the build container instead (harmless on amd64).
+VCPKG_ENV=""
+if [ "${PLATFORM}" = "linux/arm64" ]; then
+  VCPKG_ENV="-e VCPKG_FORCE_SYSTEM_BINARIES=1"
+fi
+
 # Define compilers to build for Linux targets
 COMPILERS=("Linux-GCC-Release" "Linux-Clang-Release")
 
@@ -42,11 +60,11 @@ for COMP in "${COMPILERS[@]}"; do
     
     # 1. Build Docker image
     # Note: The backslash below fixes the line continuation error from the original script.
-    # --platform linux/amd64 pins the SDK build to x86_64, matching the hardcoded
-    # x86_64-linux-gnu paths in the gst-apps Dockerfiles and their linux/amd64 containers
-    # (see gst-apps/docker-compose.yml), regardless of the host's native architecture.
+    # --platform selects the SDK build architecture (see PLATFORM above). The
+    # gst-apps Dockerfiles find the GStreamer plugin directory for whichever
+    # architecture they are built for.
     docker build \
-      --platform linux/amd64 \
+      --platform ${PLATFORM} \
       --build-arg BASE_IMAGE_VERSION=24.04 \
       --build-arg USER_UID=${USER_UID} \
       --build-arg USER_GID=${USER_GID} \
@@ -62,7 +80,7 @@ for COMP in "${COMPILERS[@]}"; do
 
     # 2. Configure CMake
     echo "--- Configuring CMake ---"
-    docker run --platform linux/amd64 --mount src=$(pwd)/${MXL_PROJECT_PATH},target=/workspace/mxl,type=bind \
+    docker run --platform ${PLATFORM} ${VCPKG_ENV} --mount src=$(pwd)/${MXL_PROJECT_PATH},target=/workspace/mxl,type=bind \
       -e VCPKG_BINARY_SOURCES="clear;files,/workspace/mxl/vcpkg_cache,readwrite" \
       -i mxl_build_container_${COMP_LOWER} \
       bash -c "
@@ -73,7 +91,7 @@ for COMP in "${COMPILERS[@]}"; do
 
     # 3. Build Project
     echo "--- Building Project ---"
-    docker run --platform linux/amd64 --mount src=$(pwd)/${MXL_PROJECT_PATH},target=/workspace/mxl,type=bind \
+    docker run --platform ${PLATFORM} ${VCPKG_ENV} --mount src=$(pwd)/${MXL_PROJECT_PATH},target=/workspace/mxl,type=bind \
       -i mxl_build_container_${COMP_LOWER} \
       bash -c "
         cmake --build /workspace/mxl/build/${COMP} -t all doc install package
@@ -81,7 +99,7 @@ for COMP in "${COMPILERS[@]}"; do
 
     # 4. Run Tests
     echo "--- Running Tests ---"
-    docker run --platform linux/amd64 --mount src=$(pwd)/${MXL_PROJECT_PATH},target=/workspace/mxl,type=bind \
+    docker run --platform ${PLATFORM} ${VCPKG_ENV} --mount src=$(pwd)/${MXL_PROJECT_PATH},target=/workspace/mxl,type=bind \
       -i mxl_build_container_${COMP_LOWER} \
       bash -c "
         cd /workspace/mxl/build/${COMP} && \
@@ -114,7 +132,7 @@ echo "=================================================================="
 
 # 1. Build Rust Docker image (context is repo root so Dockerfile can copy devcontainer scripts)
 docker build \
-  --platform linux/amd64 \
+  --platform ${PLATFORM} \
   --build-arg BASE_IMAGE_VERSION=24.04 \
   --build-arg USER_UID=${USER_UID} \
   --build-arg USER_GID=${USER_GID} \
@@ -130,7 +148,7 @@ fi
 # 2. Build Rust crates (mxl-sys, mxl, gst-mxl-rs)
 echo "--- Building Rust crates ---"
 docker run \
-  --platform linux/amd64 \
+  --platform ${PLATFORM} \
   --mount src=$(pwd)/${MXL_PROJECT_PATH},target=/workspace/mxl,type=bind \
   -u ${USER_UID}:${USER_GID} \
   -e CARGO_HOME=/workspace/mxl/rust/.cargo-docker \
